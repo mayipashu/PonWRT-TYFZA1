@@ -800,6 +800,18 @@ return view.extend({
 
     o = s.taboption(
       "advanced",
+      form.Flag,
+      "proxy_logo",
+      _("Proxy channel logos"),
+      _(
+        "Serve tvg-logo icons through this server's /http/ proxy so clients always fetch them from the same origin. Avoids mixed content and cross-scheme redirects breaking logos on HTTPS player pages. Enabled by default."
+      )
+    );
+    o.default = "1";
+    o.depends("use_config_file", "0");
+
+    o = s.taboption(
+      "advanced",
       form.Value,
       "access_log",
       _("Access Log Path"),

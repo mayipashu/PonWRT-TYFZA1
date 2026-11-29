@@ -104,6 +104,10 @@ start_instance() {
         # Handle xff flag
         config_get_bool aux "$cfg" 'xff' '0'
         [ "$aux" = 1 ] && procd_append_param command "--xff"
+
+        # Handle proxy_logo flag (default on: serve tvg-logo through /http/)
+        config_get_bool aux "$cfg" 'proxy_logo' '1'
+        [ "$aux" = 1 ] && procd_append_param command "--proxy-logo"
   fi
 
   config_get_bool aux "$cfg" 'respawn' '1'

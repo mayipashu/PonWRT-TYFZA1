@@ -7,12 +7,18 @@ PKG_MAINTAINER:=Stackie Jia <jsq2627@gmail.com>
 PKG_LICENSE:=GPL-2.0-or-later
 PKG_LICENSE_FILES:=LICENSE
 
-# PonWRT fork: player UI branded IPTV播放器; source pinned to the fork commit
-# carrying the regenerated embedded web UI (see sources.lock.json).
-PKG_SOURCE_REF:=d7cc99a
+# PonWRT fork: source pinned to mayipashu/rtp2httpd, which carries
+#   - the player UI branded IPTV播放器 (regenerated embedded web data)
+#   - --proxy-logo: tvg-logo values are rewritten through this server's own
+#     /http/ proxy so an HTTPS player page is not blocked by mixed-content
+#     rules when an icon host redirects to plain HTTP
+#   - that flag enabled by default in the OpenWrt init script and LuCI
+# 687c125c is the tip of the fork's main branch (two commits past the
+# 3.17.2 tag upstream, which the fork does not move).
+PKG_SOURCE_REF:=687c125c
 PKG_SOURCE:=rtp2httpd-$(PKG_VERSION).tar.gz
 PKG_SOURCE_URL:=https://codeload.github.com/mayipashu/rtp2httpd/tar.gz/$(PKG_SOURCE_REF)?
-PKG_HASH:=9d6e524f427813f91f4badf8d3c2b07138533c9805b1cd598d3530e0fa42daaa
+PKG_HASH:=5fa17635accd68f9502d92dd8d00dee930e5e72e2597f03ed31141d07d082a2e
 
 # codeload commit archives extract into <repo>-<ref>/ while OpenWrt's default
 # unpack (TAR_OPTIONS=-xf -) keeps that top-level directory.  Point the build

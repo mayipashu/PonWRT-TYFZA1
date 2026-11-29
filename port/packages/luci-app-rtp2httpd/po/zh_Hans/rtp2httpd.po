@@ -447,3 +447,16 @@ msgid ""
 "rtp2httpd converts RTP/UDP/RTSP media into http stream. Here you can "
 "configure the settings."
 msgstr "rtp2httpd 用于将 RTP/UDP/RTSP 媒体流转换为 HTTP 流。在这里进行配置。"
+
+#: htdocs/luci-static/resources/view/rtp2httpd.js:804
+msgid "Proxy channel logos"
+msgstr "代理频道台标"
+
+#: htdocs/luci-static/resources/view/rtp2httpd.js:806
+msgid ""
+"Serve tvg-logo icons through this server's /http/ proxy so clients always "
+"fetch them from the same origin. Avoids mixed content and cross-scheme "
+"redirects breaking logos on HTTPS player pages. Enabled by default."
+msgstr ""
+"通过本服务的 /http/ 代理获取 tvg-logo 图标，使客户端始终从同源地址取图，"
+"避免 HTTPS 播放页因混合内容或跨协议重定向而无法显示台标。默认开启。"
