@@ -1,3 +1,15 @@
+## v0.9.0-beta.2
+
+- 修复 v0.9.0-beta.1 构建在 `package/install` 阶段失败：
+  `ERROR: lucky-2.27.2-r1: trying to overwrite lib/upgrade/keep.d/lucky
+  owned by base-files-1~79bc56c`。lucky 包在 `conffiles` 里声明了
+  `/etc/config/lucky` 与 `/etc/lucky/*`，OpenWrt 会据此自动生成
+  `lib/upgrade/keep.d/lucky`；而我在 base-files overlay 里手写的同名
+  文件与它抢占同一路径。移除 overlay 中的那一份即可，升级时配置仍会被
+  保留——自动生成的条目已包含这两个路径。
+- 其余内容与 v0.9.0-beta.1 相同（同步上游 v0.9.0-beta、rtp2httpd 采用
+  本仓库 fork 687c125c）。
+
 ## v0.9.0-beta.1
 
 本版基于上游 [LeoooChen/PonWRT-TYFZA1](https://github.com/LeoooChen/PonWRT-TYFZA1)
