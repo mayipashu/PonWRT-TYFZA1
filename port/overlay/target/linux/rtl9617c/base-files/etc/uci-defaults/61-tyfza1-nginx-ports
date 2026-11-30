@@ -1,0 +1,28 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+#
+# nginx-full ships with a uci default that binds 80 and 443, which is exactly
+# where uhttpd already serves LuCI.  On the first boot either daemon would lose
+# the bind and refuse to start, so move nginx to 8080/8443 and leave LuCI on
+# the standard ports.  The redirect server is retargeted at the new TLS port so
+# http://<lan-ip>:8080 still upgrades to https://<lan-ip>:8443.
+#
+# nginx-ssl-util generates /etc/nginx/uci.conf from this uci config on every
+# start, so setting it here is enough -- no /etc/nginx file is replaced.
+
+[ -f /etc/config/nginx ] || exit 0
+uci -q get nginx._lan >/dev/null || exit 0
+
+uci -q delete nginx._lan.listen
+uci -q add_list nginx._lan.listen='8443 ssl default_server'
+uci -q add_list nginx._lan.listen='[::]:8443 ssl default_server'
+
+if uci -q get nginx._redirect2ssl >/dev/null; then
+	uci -q delete nginx._redirect2ssl.listen
+	uci -q add_list nginx._redirect2ssl.listen='8080'
+	uci -q add_list nginx._redirect2ssl.listen='[::]:8080'
+	uci -q set nginx._redirect2ssl.return='302 https://$host:8443$request_uri'
+fi
+
+uci commit nginx
+exit 0

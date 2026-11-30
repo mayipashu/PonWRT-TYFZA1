@@ -131,6 +131,7 @@ sysupgrade -n /tmp/sysupgrade.bin
 - **网口与 MAC**：`lan1`–`lan4` 与机身 LAN1–LAN4 一一对应（2.5G 版蓝口为 `lan1`），PON 业务接口为 `pon0`。业务 MAC 默认读取自原厂 `ELAN_MAC_ADDR`，可在网络接口中自定义；**「ONU → 线路与认证」** 中的 ONU MAC 用于 EPON 注册与 OAM。
 - **无线工作模式**：支持 AP、Client（STA）、Monitor 和 802.11s Mesh（每个射频支持运行一个主接口）。可使用单频段 STA 连接上级 Wi-Fi、另一频段开启 AP 组成无线中继。STA 支持 CCMP 及 PE/NI/FE 硬件加速（详见 [STA 实现记录](docs/sta-hardware-offload.md)）；Mesh 由 mac80211 转发并采用 SAE 软件加密。
 - **DFS 信道**：选用 5 GHz DFS 信道时，无线会先执行雷达检测（CAC），完成后自动广播 SSID。
+- **默认无线**：首次启动即同时开启 2.4 GHz 与 5 GHz，两个频段共用一个 SSID `PonWRT`，加密 `WPA2-PSK`，初始密码 `12345678`，国家码 `CN`。**刷机后请立即在「网络 → 无线」中修改密码与 SSID**；默认值只在首次生成 `/etc/config/wireless` 时生效，保留配置升级不会覆盖你改过的设置。
 
 ## 软件包管理
 
@@ -143,6 +144,8 @@ apk add htop nano iperf3
 
 - **开箱预装**：内置 SFTP 服务端、MACVLAN 以及 VPN、SQM、透明代理、多 WAN 和流量统计插件所需的内核模块与运行库，完整清单见 [tyfza1-compat.config](port/configs/tyfza1-compat.config)。
 - **架构兼容**：Cortex-A55 可直接运行官方 `aarch64_cortex-a53` 用户态软件包，同时支持添加第三方 APK 源或安装本地 `.apk` 包（新增内核模块需匹配本固件内核 ABI）。详见 [APK 兼容说明](port/APK_COMPATIBILITY.md)。
+- **nginx**：固件内置 `nginx-full`（全模块编译，1.30.x）。LuCI 仍由 uhttpd 占用 80/443，nginx 因此在首次启动被移到 **8080（HTTP，302 跳转）/ 8443（HTTPS）**，配置文件 `/etc/config/nginx`，站点配置放 `/etc/nginx/conf.d/*.conf`。
+- **Lucky**：固定为 **3.0.0**（linux arm64，go1.26.5，2026-07-09 构建）。二进制随本仓库一起发布、不走网络下载，因此每次编译产物里的 Lucky 完全一致。安装后默认不启动，需在 LuCI「Lucky」页或 `uci set lucky.lucky.enabled=1` 开启，管理端口 16601。
 
 ## 硬件加速架构
 

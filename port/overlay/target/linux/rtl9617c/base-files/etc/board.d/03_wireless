@@ -1,7 +1,44 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-2.0-only
+#
+# Board defaults for the TYFZA1 radios.
+#
+# mac80211.uc only enables the wifi-iface it generates when
+# board.wlan.defaults.ssids resolves for the band ("all" covers every band,
+# per-band keys override it).  Without an ssids entry every radio comes up
+# disabled and the SSID falls back to "OpenWrt" with no encryption, which
+# leaves the access point unusable until someone walks through LuCI.
+#
+# Declaring the defaults here brings both channels up on first boot on one
+# SSID with WPA2-PSK.  The country stays CN so the 5 GHz band is not dropped
+# by the regulatory gate in mac80211.uc.
+#
+# Override at build time with WIFI_SSID / WIFI_KEY / WIFI_ENCRYPTION, or at
+# runtime through LuCI; this only seeds the first boot.
+
 . /lib/functions/uci-defaults.sh
+
+WIFI_SSID="${WIFI_SSID:-PonWRT}"
+WIFI_KEY="${WIFI_KEY:-12345678}"
+WIFI_ENCRYPTION="${WIFI_ENCRYPTION:-psk2}"
+
+ucidef_set_wlan_ssids() {
+	local ssid="$1" encryption="$2" key="$3"
+
+	json_select_object wlan
+		json_select_object defaults
+			json_select_object ssids
+				json_select_object all
+					json_add_string ssid "$ssid"
+					json_add_string encryption "$encryption"
+					json_add_string key "$key"
+				json_select ..
+			json_select ..
+		json_select ..
+	json_select ..
+}
 
 board_config_update
 ucidef_set_country "CN"
+ucidef_set_wlan_ssids "$WIFI_SSID" "$WIFI_ENCRYPTION" "$WIFI_KEY"
 board_config_flush

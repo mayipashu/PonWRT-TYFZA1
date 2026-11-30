@@ -1,3 +1,45 @@
+## v0.9.0-beta.3
+
+### 新增 nginx-full
+
+- 引入 `nginx-full`（全模块编译，1.30.x）与 `nginx-ssl-util`。
+- LuCI 继续由 uhttpd 占用 80/443，nginx 因此在首次启动被移到
+  **8080（HTTP）/ 8443（HTTPS）**——两者都想要 80 的话，总有一个起不来。
+  由 `61-tyfza1-nginx-ports` 写入 `/etc/config/nginx`：`_lan` 监听
+  `8443 ssl`，`_redirect2ssl` 监听 `8080` 并 302 到 `https://$host:8443`。
+  nginx-ssl-util 每次启动都从 uci 重新生成 `/etc/nginx/uci.conf`，所以改
+  uci 就够了，不需要覆盖包里的配置文件。
+- 站点片段放 `/etc/nginx/conf.d/*.conf`，根目录 `/www`。
+
+### 默认开启双频无线
+
+- `03_wireless` 现在向 `/etc/board.json` 写入 `wlan.defaults.ssids`。
+  `mac80211.uc` 只有在 `ssids` 能解析到当前频段时才把生成的 wifi-iface
+  置为启用，否则 2.4 GHz 与 5 GHz 都是关闭状态、SSID 还是无加密的
+  `OpenWrt`，必须进 LuCI 手动开。
+- 现在首次启动两频段同时可用：共用 SSID `PonWRT`，`WPA2-PSK`，
+  初始密码 `12345678`，国家码 `CN`（5 GHz 会被 `mac80211.uc` 的监管
+  判据丢弃，前提是没有国家码）。
+- **刷机后请立刻修改密码与 SSID。** 这两处默认值只在首次生成
+  `/etc/config/wireless` 时生效；保配置升级不会覆盖已经改过的设置。
+
+### Lucky 固定 3.0.0
+
+- 二进制改为随仓库发布（`port/packages/lucky/files/lucky`），不再从
+  GitHub Release 下载，`PKG_SOURCE`/`PKG_HASH` 一并移除。
+- 版本 **3.0.0**，linux arm64，go1.26.5，2026-07-09 15:35:45 构建，
+  sha256 `cd1c8dc35221f787abc29795b7d49eb562734d2f401bf46a314dd9262716ed10`。
+- 已用该二进制实测 `-setconf -key AdminWebListenPort -value 16601 -cd`
+  成功写出 `lucky_base.lkcf`，init 脚本用到的 CLI 契约仍然成立。
+- 安装后默认不启动（`lucky.lucky.enabled=0`），需要时在 LuCI 或
+  `uci set lucky.lucky.enabled=1` 打开。
+
+### 验证
+
+- `03_wireless` 与真实 `jshn`、`mac80211.uc` 联跑：两个射频均生成
+  `ssid='PonWRT'`、`encryption='psk2'`、`key='12345678'`、`disabled='0'`。
+- `test_wireless_country.py` 同步改为断言新默认值。
+
 ## v0.9.0-beta.2
 
 - 修复 v0.9.0-beta.1 构建在 `package/install` 阶段失败：

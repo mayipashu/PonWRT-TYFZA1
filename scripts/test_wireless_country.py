@@ -44,7 +44,10 @@ with tempfile.TemporaryDirectory(prefix='wireless-country-') as directory:
                             .replace('/lib/functions/uci-defaults.sh', str(defaults)))
     subprocess.run(shell + [str(board_script)], env=dict(env, CFG=str(board)), check=True)
     data = json.loads(board.read_text())
-    assert data['wlan']['defaults'] == {'country': 'CN'}
+    assert data['wlan']['defaults'] == {
+        'country': 'CN',
+        'ssids': {'all': {'ssid': 'PonWRT', 'encryption': 'psk2', 'key': '12345678'}},
+    }
     assert data['network'] == {'keep': True}
     for phy, band, width in [('phy0', '5G', 160), ('phy1', '2G', 20)]:
         data['wlan'][phy] = {'path': 'platform/' + phy, 'info': {'bands': {
@@ -70,8 +73,11 @@ with tempfile.TemporaryDirectory(prefix='wireless-country-') as directory:
     subprocess.run(cli + ['batch'], input=generated, text=True, check=True)
     for radio in ('radio0', 'radio1'):
         assert get(radio + '.country') == 'CN'
-        assert get('default_' + radio + '.disabled') == '1'
-        assert get('default_' + radio + '.ssid') == 'OpenWrt'
+        # Both bands ship enabled on one SSID, so the AP is usable on first boot.
+        assert get('default_' + radio + '.disabled') == '0'
+        assert get('default_' + radio + '.ssid') == 'PonWRT'
+        assert get('default_' + radio + '.encryption') == 'psk2'
+        assert get('default_' + radio + '.key') == '12345678'
     assert get('radio0.htmode') == 'HE80' and get('radio0.channel') == '36'
     assert get('radio1.htmode') == 'HT20' and get('radio1.channel') == '1'
 
