@@ -41,7 +41,7 @@ for pkg in $PACKAGES; do
     case "$pkg" in
         luci-app-filebrowser-service|luci-app-easytier|luci-app-mesh|\
         luci-app-rtp2httpd|luci-app-syncthing|luci-app-tyfza1-pon|\
-        luci-app-filebrowser|luci-app-lucky|lucky|n2n)
+        luci-app-filebrowser|luci-app-lucky|lucky|n2n|tyfza1-fttr-olt)
             continue ;;
     esac
     filtered="$filtered $pkg"
