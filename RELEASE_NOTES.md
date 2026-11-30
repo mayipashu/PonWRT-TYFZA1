@@ -1,3 +1,40 @@
+## v0.9.0-beta.4
+
+### FTTR 主光猫（OLT）并入固件
+
+上游 fengUi/PonWRT-TYFZA1-FTTR 把 FTTR 主光猫做成一个**独立预编译 .ipk**，
+刷完固件还要手动传到 `/tmp` 再 `opkg install`。这一版把它直接编进 rootfs，
+刷机即用，不再有第二步。
+
+- 新增包 `port/packages/tyfza1-fttr-olt`，把 fengUi 的
+  `tyfza1-fttr-olt_2026.11.29-5` 载荷整体收进仓库：
+  `fttrd`（Rust 控制器）、`fttrctl`、`tyfza1-fttr-ni.ko`、
+  `fpga_tool` / `fttr_link_repair` / 两个 probe、`/etc/init.d/fttr-olt`、
+  `/etc/config/fttr`，以及 `luci-app-fttr` 的 9 个视图、菜单、ACL 和
+  简体中文语言包。
+- **内核模块对得上**：`.ko` 的 vermagic 是
+  `6.18.55 SMP mod_unload aarch64`，与本固件内核 6.18.55 完全一致，
+  构建时也不会被二次 strip（`RSTRIP:=:`）。
+- 原 .ipk 标注 `aarch64_cortex-a53`，本机是 `cortex-a55`。收进构建后
+  这个标注不再有任何作用——包由本 target 自己产出，opkg/apk 不会因为
+  架构字符串拒绝安装；a53 的 ARMv8.0 基线指令在 a55 上正常执行。
+- 服务默认开机启动（`/etc/rc.d/S95fttr-olt`），与上游文档里
+  `enable && restart` 的装完状态一致。启动时依次做：加载 `ni.ko`、
+  取光学校准、按需修复 Cane FPGA 与 RTL9617C Port 6 的 SerDes/XGE6、
+  然后由 procd 拉起 `fttrd`。
+- **如果本机没有 FTTR FPGA，或者发现上联异常**，执行
+  `/etc/init.d/fttr-olt disable` 后重启即可完全退出，不影响原有
+  PON 上联与 Wi-Fi。
+- LuCI 里新增「网络 → FTTR」，含状态、拓扑、配置、同步、HL202、
+  硬件、NPU、光学校准、关于九页；配置项 `/etc/config/fttr` 作为
+  conffiles 保留。
+
+### 未包含的部分
+
+- fengUi 同一提交里的 PE0 上行批处理优化（`rtl9617c-radio-uplink.h`、
+  `rx.c`、`traffic.h`、`amsdu-queue.h`）属于 Wi-Fi 吞吐改动，与 FTTR
+  功能无关，这一版没有并入，避免在没有实测的情况下动无线数据面。
+
 ## v0.9.0-beta.3
 
 ### 新增 nginx-full

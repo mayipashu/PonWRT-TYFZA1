@@ -64,6 +64,10 @@ rsync -a --delete "$PORT/packages/n2n/" "$TREE/package/n2n/"
 # Lucky — prebuilt arm64 binary (sirpdboy)
 mkdir -p "$TREE/package/lucky"
 rsync -a --delete "$PORT/packages/lucky/" "$TREE/package/lucky/"
+
+# FTTR OLT — fengUi/PonWRT-TYFZA1-FTTR prebuilt payload (fttrd + ni.ko + LuCI)
+mkdir -p "$TREE/package/tyfza1-fttr-olt"
+rsync -a --delete "$PORT/packages/tyfza1-fttr-olt/" "$TREE/package/tyfza1-fttr-olt/"
 # The LuCI front end is NOT shipped as a package.  It is a JS-only app
 # (htdocs/ + root/, no luasrc/), and this tree copies packages into package/
 # before scripts/feeds runs while prepare_luci_feeds.sh filters it out of

@@ -146,6 +146,35 @@ apk add htop nano iperf3
 - **架构兼容**：Cortex-A55 可直接运行官方 `aarch64_cortex-a53` 用户态软件包，同时支持添加第三方 APK 源或安装本地 `.apk` 包（新增内核模块需匹配本固件内核 ABI）。详见 [APK 兼容说明](port/APK_COMPATIBILITY.md)。
 - **nginx**：固件内置 `nginx-full`（全模块编译，1.30.x）。LuCI 仍由 uhttpd 占用 80/443，nginx 因此在首次启动被移到 **8080（HTTP，302 跳转）/ 8443（HTTPS）**，配置文件 `/etc/config/nginx`，站点配置放 `/etc/nginx/conf.d/*.conf`。
 - **Lucky**：固定为 **3.0.0**（linux arm64，go1.26.5，2026-07-09 构建）。二进制随本仓库一起发布、不走网络下载，因此每次编译产物里的 Lucky 完全一致。安装后默认不启动，需在 LuCI「Lucky」页或 `uci set lucky.lucky.enabled=1` 开启，管理端口 16601。
+- **FTTR 主光猫**：内置 [fengUi/PonWRT-TYFZA1-FTTR](https://github.com/fengUi/PonWRT-TYFZA1-FTTR) 的 FTTR OLT 组件（`tyfza1-fttr-olt`），不需要刷机后再手动装 `.ipk`。它负责打通 Cane 2.5G GPON FPGA 与 RTL9617C Port 6 数据面，支持 16 槽位从猫、OMCI（ME 130）自动编排与 TR-069 ACS Wi-Fi 同步，LuCI 里对应「网络 → FTTR」。服务默认开机启动；本机没有 FTTR FPGA 或上联异常时执行 `/etc/init.d/fttr-olt disable` 后重启即可完全退出。
+
+## FTTR 主光猫（OLT）
+
+本固件把 FTTR 主光猫能力直接编进 rootfs，刷机即可用；上游是把它做成独立 `.ipk`，需要人工安装。
+
+| 项目 | 内容 |
+| --- | --- |
+| 包名 | `tyfza1-fttr-olt`（[源码载荷](port/packages/tyfza1-fttr-olt)） |
+| 上游 | [fengUi/PonWRT-TYFZA1-FTTR](https://github.com/fengUi/PonWRT-TYFZA1-FTTR)，载荷版本 `2026.11.29-5` |
+| 内核模块 | `tyfza1-fttr-ni.ko`，vermagic `6.18.55 SMP mod_unload aarch64`，与本固件内核一致 |
+| 用户态 | `fttrd`（Rust 控制器）、`fttrctl`，以及 `fpga_tool` / `fttr_link_repair` / 两个 probe 辅助工具 |
+| 服务 | `/etc/init.d/fttr-olt`，开机自启（`S95`） |
+| 配置 | `/etc/config/fttr`（conffiles，升级保留） |
+| 界面 | LuCI「网络 → FTTR」：状态、拓扑、配置、同步、HL202、硬件、NPU、光学校准、关于 |
+
+启动顺序：加载 `tyfza1-fttr-ni.ko` → 提取光学校准 → 按需修复 Cane FPGA 与 RTL9617C Port 6 的 SerDes/XGE6 → procd 拉起 `fttrd`。
+
+**关闭方式**。FTTR 是可选功能；如果本机没有 FTTR FPGA，或者启用后发现 PON 上联、Wi-Fi 异常：
+
+```sh
+/etc/init.d/fttr-olt disable
+/etc/init.d/fttr-olt stop
+reboot
+```
+
+停用后固件回到原有行为，PON 上联、Wi-Fi 与硬件加速都不受影响。
+
+**关于架构标注**。上游 `.ipk` 标的是 `aarch64_cortex-a53`，而 TYFZA1 是 `cortex-a55`。收进构建后这个标注不再起作用——包由本 target 自己产出，不存在 opkg/apk 的架构拒绝问题；a53 的 ARMv8.0 基线指令在 a55 上正常执行。
 
 ## 硬件加速架构
 
